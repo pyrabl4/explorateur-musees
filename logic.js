@@ -27,13 +27,17 @@ export function searchMuseums(museums, query = '') {
 
 // US-3 — findMuseum(museums, id) renvoie le musée dont l'Identifiant vaut id, ou undefined.
 export function findMuseum(museums, id) {
-  // TODO: replace the line below with your code.
-  return undefined;
+  return museums.find((museum) => museum.Identifiant === id);
 }
 
 // Palier 3 — countByDepartment(museums) renvoie un objet : le nombre de musées par département.
 // Exemple : { 'Finistère': 13, 'Morbihan': 10, … }. Un tableau vide donne {}.
 export function countByDepartment(museums) {
-  // TODO: replace the line below with your code.
-  return {};
+  return museums.reduce((counts, museum) => {
+    const dept = museum.Departement;
+    if (dept) {
+      counts[dept] = (counts[dept] || 0) + 1;
+    }
+    return counts;
+  }, {});
 }
