@@ -23,3 +23,4 @@ Open the folder in VS Code, then open `index.html` with Live Preview.
 ## AI usage
 
 <!-- Tools used and what for, or "none". -->
+non, ia interdit 

@@ -21,7 +21,8 @@ export function searchMuseums(museums, query = '') {
   return museums.filter((museum) => {
     const name = (museum.Nom_officiel || '').toLowerCase();
     const city = (museum.Ville || '').toLowerCase();
-    return name.includes(cleanQuery) || city.includes(cleanQuery);
+    const department = (museum.Departement || '').toLowerCase();
+    return name.includes(cleanQuery) || city.includes(cleanQuery) || department.includes(cleanQuery);
   });
 }
 
@@ -40,4 +41,19 @@ export function countByDepartment(museums) {
     }
     return counts;
   }, {});
+}
+// T1 : le compteur, par exemple '12 musées sur 34'
+export function resultSummary(shownCount, totalCount) {
+  // Aucun musée : le message de US-2
+  if (shownCount === 0) {
+    // return renvoie le texte et arrete la fonction
+    return 'Aucun musée ne correspond.';
+  }
+  // Un seul musée : le singulier
+  if (shownCount === 1) {
+    // Gabarit de texte : le total se place dans le texte
+    return `1 musée sur ${totalCount}`;
+  }
+  // Plusieurs musées : le pluriel
+  return `${shownCount} musées sur ${totalCount}`;
 }

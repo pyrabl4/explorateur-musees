@@ -14,10 +14,13 @@
 
     <main class="contenu">
       <form id="recherche" class="recherche" novalidate>
-        <label for="champ-recherche">Rechercher un musée ou une ville</label>
+        <label for="champ-recherche">Rechercher un musée, une ville ou un département</label>
         <div class="recherche-ligne">
           <input id="champ-recherche" name="query" type="search" aria-describedby="erreur-recherche">
           <button type="submit">Rechercher</button>
+        </div>
+        <div class="suprim-ligne"><!-- T2 : un bouton qui n'envoie pas le formulaire -->
+          <button id="effacer" type="button">Effacer la recherche</button>
         </div>
         <p id="erreur-recherche" class="erreur"></p>
       </form>

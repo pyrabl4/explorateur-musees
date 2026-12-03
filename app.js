@@ -2,7 +2,7 @@
 // The two import lines are already written: they bring the data and the functions of logic.js
 // (modules are explained in week 10). Open the page with Live Preview, never with a double click.
 import { MUSEUMS } from './data/musees-bretagne.js';
-import { museumLabel, searchMuseums, findMuseum } from './logic.js';
+import { museumLabel, searchMuseums, findMuseum, resultSummary } from './logic.js';
 
 // US-1 — la liste (live coding du jeudi) :
 // TODO 1 : sélectionnez le résumé (#resume) et la liste (#liste).
@@ -20,10 +20,10 @@ const detail = document.querySelector('#detail');
 function showMuseums(museums) {
   list.replaceChildren();
   detail.replaceChildren();
-  summary.textContent = `${museums.length} ${museums.length === 1 ? 'musée' : 'musées'}`;
+  // T1 : le compteur, le nombre affiche sur le total
+  summary.textContent = resultSummary(museums.length, MUSEUMS.length);
 
   if (museums.length === 0) {
-    summary.textContent = '0 musée — Aucun musée ne correspond à la recherche.';
     return;
   }
 
@@ -65,6 +65,16 @@ function showDetail(id) {
 function updateSearch() {
   showMuseums(searchMuseums(MUSEUMS, searchInput.value));
 }
+
+// T2 : le bouton qui efface la recherche
+const clearButton = document.querySelector('#effacer');
+// Au clic : on vide le champ et on affiche tout
+clearButton.addEventListener('click', () => {
+  // Le champ redevient vide
+  searchInput.value = '';
+  // La liste complete, comme au chargement
+  showMuseums(MUSEUMS);
+});
 
 form.addEventListener('submit', (event) => {
   event.preventDefault();
