@@ -2,7 +2,7 @@
 // The two import lines are already written: they bring the data and the functions of logic.js
 // (modules are explained in week 10). Open the page with Live Preview, never with a double click.
 import { MUSEUMS } from './data/musees-bretagne.js';
-import { museumLabel, searchMuseums, findMuseum, resultSummary } from './logic.js';
+import { museumLabel, searchMuseums, findMuseum, resultSummary, toggleFavorite, favoritesLabel, sortByName, countByDepartment } from './logic.js';
 
 // US-1 — la liste (live coding du jeudi) :
 // TODO 1 : sélectionnez le résumé (#resume) et la liste (#liste).
@@ -16,10 +16,37 @@ const list = document.querySelector('#liste');
 const form = document.querySelector('#recherche');
 const searchInput = document.querySelector('#champ-recherche');
 const detail = document.querySelector('#detail');
+const departmentSelect = document.querySelector('#departement');
+const sortButton = document.querySelector('#tri');
+const favoritesSummary = document.querySelector('#favoris');
+const departmentSummary = document.querySelector('#comptage');
+let chosenButton = null;
+let favorites = [];
+let sortOrder = '';
+
+const counts = countByDepartment(MUSEUMS);
+const departments = Object.keys(counts).sort((a, b) => a.localeCompare(b, 'fr'));
+for (const department of departments) {
+  const option = document.createElement('option');
+  option.value = department;
+  option.textContent = department;
+  departmentSelect.append(option);
+}
+departmentSummary.textContent = departments.map((department) => `${department} : ${counts[department]}`).join(' · ');
+favoritesSummary.textContent = favoritesLabel(favorites.length);
+
+function choose(button) {
+  if (chosenButton !== null) {
+    chosenButton.classList.remove('choisi');
+  }
+  chosenButton = button;
+  button.classList.add('choisi');
+}
 
 function showMuseums(museums) {
   list.replaceChildren();
   detail.replaceChildren();
+  chosenButton = null;
   // T1 : le compteur, le nombre affiche sur le total
   summary.textContent = resultSummary(museums.length, MUSEUMS.length);
 
@@ -32,8 +59,21 @@ function showMuseums(museums) {
     const button = document.createElement('button');
     button.type = 'button';
     button.textContent = museumLabel(museum);
-    button.addEventListener('click', () => showDetail(museum.Identifiant));
-    item.append(button);
+    button.addEventListener('click', () => {
+      showDetail(museum.Identifiant);
+      choose(button);
+    });
+
+    const favoriteButton = document.createElement('button');
+    favoriteButton.type = 'button';
+    favoriteButton.classList.add('favori');
+    favoriteButton.textContent = favorites.includes(museum.Identifiant) ? 'Retirer des favoris' : 'Ajouter aux favoris';
+    favoriteButton.addEventListener('click', () => {
+      favorites = toggleFavorite(favorites, museum.Identifiant);
+      favoriteButton.textContent = favorites.includes(museum.Identifiant) ? 'Retirer des favoris' : 'Ajouter aux favoris';
+      favoritesSummary.textContent = favoritesLabel(favorites.length);
+    });
+    item.append(button, favoriteButton);
     list.append(item);
   }
 }
@@ -63,7 +103,14 @@ function showDetail(id) {
 }
 
 function updateSearch() {
-  showMuseums(searchMuseums(MUSEUMS, searchInput.value));
+  let museums = searchMuseums(MUSEUMS, searchInput.value);
+  if (departmentSelect.value !== '') {
+    museums = museums.filter((museum) => museum.Departement === departmentSelect.value);
+  }
+  if (sortOrder !== '') {
+    museums = sortByName(museums, sortOrder);
+  }
+  showMuseums(museums);
 }
 
 // T2 : le bouton qui efface la recherche
@@ -73,7 +120,7 @@ clearButton.addEventListener('click', () => {
   // Le champ redevient vide
   searchInput.value = '';
   // La liste complete, comme au chargement
-  showMuseums(MUSEUMS);
+  updateSearch();
 });
 
 form.addEventListener('submit', (event) => {
@@ -82,4 +129,11 @@ form.addEventListener('submit', (event) => {
 });
 searchInput.addEventListener('input', updateSearch);
 
-showMuseums(MUSEUMS);
+departmentSelect.addEventListener('change', updateSearch);
+sortButton.addEventListener('click', () => {
+  sortOrder = sortOrder === 'asc' ? 'desc' : 'asc';
+  sortButton.textContent = sortOrder === 'asc' ? 'Trier de Z à A' : 'Trier de A à Z';
+  updateSearch();
+});
+
+updateSearch();

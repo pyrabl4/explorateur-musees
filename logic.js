@@ -57,3 +57,23 @@ export function resultSummary(shownCount, totalCount) {
   // Plusieurs musées : le pluriel
   return `${shownCount} musées sur ${totalCount}`;
 }
+
+export function toggleFavorite(favorites, id) {
+  if (favorites.includes(id)) {
+    return favorites.filter((favorite) => favorite !== id);
+  }
+  return [...favorites, id];
+}
+
+export function favoritesLabel(count) {
+  if (count === 0) return 'Aucun favori';
+  if (count === 1) return '1 favori';
+  return `${count} favoris`;
+}
+
+export function sortByName(museums, order = 'asc') {
+  return [...museums].sort((a, b) => {
+    const comparison = a.Nom_officiel.localeCompare(b.Nom_officiel, 'fr');
+    return order === 'desc' ? -comparison : comparison;
+  });
+}
