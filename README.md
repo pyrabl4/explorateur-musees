@@ -18,9 +18,10 @@ Open the folder in VS Code, then open `index.html` with Live Preview.
 
 ## Tests
 
-`node --test projet-1.test.js`
+`npm test` (runs all test files).
 
 ## AI usage
 
 <!-- Tools used and what for, or "none". -->
-non, ia interdit 
+
+Original project note: non, ia interdit. ChatGPT was used to merge the two archives and check the integration.

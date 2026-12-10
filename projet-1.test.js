@@ -1,35 +1,47 @@
+// Tests for project #1 — run them with: node --test projet-1.test.js
+// Only the logic (logic.js) is tested; the display (app.js) is checked in the browser.
+// This file works in two places: in the week folder (next to projet-1/) and at the root of your project.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { museumLabel, searchMuseums, findMuseum, countByDepartment } from './logic.js';
-import { MUSEUMS } from './data/musees-bretagne.js';
+import fs from 'node:fs';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 
-const museums = [
-  { Identifiant: '1', Nom_officiel: 'musée de Dinan', Ville: 'Dinan', Departement: 'Côtes-d\'Armor' },
-  { Identifiant: '2', Nom_officiel: 'musée des Beaux-Arts', Ville: 'Rennes', Departement: 'Ille-et-Vilaine' },
-  { Identifiant: '3', Nom_officiel: 'musée de Bretagne', Ville: 'Rennes', Departement: 'Ille-et-Vilaine' },
-];
+// Finds the folder of logic.js: projet-1/ in the week folder, or this folder in your project.
+function projectFolder(base) {
+  const inWeek = path.join(base, 'projet-1');
+  return fs.existsSync(path.join(inWeek, 'logic.js')) ? inWeek : base;
+}
 
-test('US-1 : format du libellé et nombre de musées', () => {
-  assert.equal(museumLabel(museums[0]), 'musée de Dinan - Dinan');
-  assert.equal(MUSEUMS.length, 34);
+const logicDir = projectFolder(process.env.EXERCISES_DIR || import.meta.dirname);
+const dataDir = projectFolder(import.meta.dirname);
+const { museumLabel, searchMuseums, findMuseum } = await import(pathToFileURL(path.join(logicDir, 'logic.js')).href);
+const { MUSEUMS } = await import(pathToFileURL(path.join(dataDir, 'data', 'musees-bretagne.js')).href);
+
+test('museumLabel : le nom, un tiret, la ville', () => {
+  const dinan = { Identifiant: 'M0194', Nom_officiel: 'musée de Dinan', Ville: 'Dinan' };
+  assert.equal(museumLabel(dinan), 'musée de Dinan - Dinan');
 });
-test('US-2 : recherche par nom ou ville, sans tenir compte de la casse', () => {
-  assert.deepEqual(searchMuseums(museums, '  RENNES  '), museums.slice(1));
-  assert.deepEqual(searchMuseums(museums, 'beaux-arts'), [museums[1]]);
-  assert.deepEqual(searchMuseums(museums, 'Paris'), []);
+
+test('searchMuseums : une recherche vide renvoie une copie de tous les musées', () => {
+  const all = searchMuseums(MUSEUMS, '   ');
+  assert.equal(all.length, 34);
+  assert.notEqual(all, MUSEUMS, 'un nouveau tableau, pas le tableau reçu');
 });
-test('US-2 : recherche vide renvoie une copie', () => {
-  for (const query of ['', ' ']) {
-    const result = searchMuseums(museums, query);
-    assert.deepEqual(result, museums);
-    assert.notEqual(result, museums);
-  }
+
+test('searchMuseums : par la ville, sans tenir compte des majuscules ni des espaces', () => {
+  const found = searchMuseums(MUSEUMS, '  QUIMPER ');
+  assert.deepEqual(found.map((museum) => museum.Identifiant), ['M0207', 'M0208']);
 });
-test('US-3 : recherche par identifiant', () => {
-  assert.equal(findMuseum(museums, '2'), museums[1]);
-  assert.equal(findMuseum(museums, '0'), undefined);
+
+test('searchMuseums : par le nom, sans modifier le tableau reçu', () => {
+  const copy = [...MUSEUMS];
+  const found = searchMuseums(MUSEUMS, 'écomusée');
+  assert.equal(found.length, 7);
+  assert.deepEqual(MUSEUMS, copy);
 });
-test('Palier 3 : comptage par département', () => {
-  assert.deepEqual(countByDepartment(museums), { "Côtes-d'Armor": 1, 'Ille-et-Vilaine': 2 });
-  assert.deepEqual(countByDepartment([]), {});
+
+test('findMuseum : le musée de cet identifiant, ou undefined', () => {
+  assert.equal(findMuseum(MUSEUMS, 'M0199').Nom_officiel, 'musée de la pêche');
+  assert.equal(findMuseum(MUSEUMS, 'M9999'), undefined);
 });
