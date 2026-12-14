@@ -1,7 +1,6 @@
 # Brittany museums explorer
-
+<!-- Write this README in English. Keep it short and up to date. -->
 ## What it does
-## Features
 A page for browsing museums in Brittany: this site allows you to search by name, city, or department. You can add museums to your favorites, sort them by department or alphabetically (in ascending or descending order),
 and view the details of an individual museum. The data is sourced from an open API.
 
@@ -16,7 +15,9 @@ and view the details of an individual museum. The data is sourced from an open A
 ![Mobile view, 375 px](captures/mobile.png)
 
 ## Data source and licence
-(keep the lines already written)
+Museums of France, "Répertoire des Musées de France : base Muséofile", French Ministry of Culture,
+published on data.gouv.fr under the Licence Ouverte 2.0:
+https://www.data.gouv.fr/datasets/musees-de-france-base-museofile
 
 ## How to run it
 Open the folder in VS Code, then open index.html with Live Preview.
@@ -25,4 +26,4 @@ Open the folder in VS Code, then open index.html with Live Preview.
 npx vitest run
 
 ## AI usage
-(tools used and what for, or "none")
+<!-- Tools used and what for, or "none". -->
