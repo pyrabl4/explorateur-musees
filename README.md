@@ -24,4 +24,3 @@ Open the folder in VS Code, then open `index.html` with Live Preview.
 
 <!-- Tools used and what for, or "none". -->
 
-Original project note: non, ia interdit. ChatGPT was used to merge the two archives and check the integration.
