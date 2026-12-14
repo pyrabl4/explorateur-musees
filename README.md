@@ -21,6 +21,7 @@ https://www.data.gouv.fr/datasets/musees-de-france-base-museofile
 
 ## How to run it
 click the link to open the web page : https://pyrabl4.github.io/explorateur-musees/
+
 Open the folder in VS Code, then open index.html with Live Preview.
 
 ## Tests
