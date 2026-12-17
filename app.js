@@ -7,6 +7,9 @@ import { MUSEUMS } from './data/musees-bretagne.js';
 import { buildMuseumsUrl } from './api.js';
 // loading.js demande les musées à cette adresse
 import { loadMuseums } from './loading.js';
+// favorites.js relit les favoris enregistrés (US-7)
+import { FAVORITES_KEY, readFavorites } from './favorites.js';
+
 import {
   museumLabel,
   searchMuseums,
@@ -18,9 +21,11 @@ import {
   countByDepartment
 } from './logic.js';
 
+
 // Le tableau des musées : vide avant la réponse
 let museums = [];
-let favorites = [];
+// US-7 : au chargement, les favoris enregistrés
+let favorites = readFavorites(localStorage.getItem(FAVORITES_KEY));
 let chosenButton = null;
 let sortOrder = '';
 
@@ -108,6 +113,8 @@ function showMuseums(displayedMuseums) {
 
     favoriteButton.addEventListener('click', () => {
       favorites = toggleFavorite(favorites, museum.Identifiant);
+            // US-7 : le tableau en JSON, rangé sous la clé du projet
+      localStorage.setItem(FAVORITES_KEY, JSON.stringify(favorites));
 
       favoriteButton.textContent = favorites.includes(museum.Identifiant)
         ? 'Retirer des favoris'
